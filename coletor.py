@@ -667,9 +667,10 @@ def criar_pasta_execucao(pasta_base, agora=None):
     return caminho
 
 
-CABECALHOS_CSV = ["Link Lattes", "ID Lattes", "Nome do Pesquisador", "Última Atualização",
-                  "Dias desde a atualização", "Status", "Observação", "Arquivo do print",
-                  "Capturado em"]
+# Colunas do CSV e da planilha, na ordem em que os dois arquivos gravam os valores
+CABECALHOS = ["Link Lattes", "ID Lattes", "Nome do Pesquisador", "Última Atualização",
+              "Dias desde a atualização", "Status", "Observação", "Arquivo do print",
+              "Capturado em"]
 
 
 def acrescentar_csv(registro, caminho_csv):
@@ -682,7 +683,7 @@ def acrescentar_csv(registro, caminho_csv):
     with open(caminho_csv, "a", newline="", encoding="utf-8-sig") as f:
         escritor = csv.writer(f, delimiter=";")
         if novo:
-            escritor.writerow(CABECALHOS_CSV)
+            escritor.writerow(CABECALHOS)
         data = registro.ultima_atualizacao
         dias = registro.dias_desde_atualizacao
         escritor.writerow([
@@ -712,17 +713,8 @@ def salvar_planilha(registros, caminho_xlsx):
     ws = wb.active
     ws.title = "Currículos Lattes"
 
-    colunas = [  # (cabeçalho, largura)
-        ("Link Lattes", 38),
-        ("ID Lattes", 19),
-        ("Nome do Pesquisador", 40),
-        ("Última Atualização", 18),
-        ("Dias desde a atualização", 15),
-        ("Status", 22),
-        ("Observação", 40),
-        ("Arquivo do print", 22),
-        ("Capturado em", 18),
-    ]
+    larguras = (38, 19, 40, 18, 15, 22, 40, 22, 18)  # uma para cada coluna de CABECALHOS
+    colunas = list(zip(CABECALHOS, larguras, strict=True))
 
     fonte_cabecalho = Font(bold=True, color="FFFFFF")
     fundo_cabecalho = PatternFill(start_color="4CAF50", end_color="4CAF50", fill_type="solid")
