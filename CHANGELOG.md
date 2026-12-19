@@ -9,6 +9,8 @@ As mudanças relevantes do LattesINK ficam registradas aqui. O formato segue o
 ### Corrigido
 
 - Quando o print não podia ser gravado (disco cheio, pasta apagada), a planilha mostrava "Print sem data/hora" e um link para um arquivo que não existia. Agora a coluna Observação diz que o print não foi salvo, e a planilha fica sem link.
+- Em **Repetir falhas**, o log numerava os IDs como se fossem os últimos da lista (por exemplo, `[9/10]` e `[10/10]` ao repetir o 2º e o 5º). Agora numera só os repetidos: `[1/2]`, `[2/2]`.
+- Se a gravação do `config.json` parasse no meio (disco cheio, por exemplo), o programa abria na vez seguinte sem a última pasta e o navegador escolhido. Agora a configuração anterior continua inteira.
 
 ## [1.1.0] - 2026-11-23
 
