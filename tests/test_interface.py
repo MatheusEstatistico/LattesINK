@@ -204,6 +204,13 @@ def test_pausa_depois_de_falhas_seguidas(app, tmp_path, avisos, coletor_falso):
     assert avisos[-1][:2] == ("showwarning", "Captura pausada")
     assert app.btn_iniciar.cget("text") == "▶  Continuar (1 restantes)"
 
+    # Repetir falhas também captura o que faltava, e a numeração conta os dois
+    app.repetir_falhas()
+    esperar_fim(app)
+    log = app.caixa_log.get("1.0", "end")
+    assert "Repetindo 3 currículo(s) que não deram certo e capturando 1 que faltavam." in log
+    assert f"[1/4]  Abrindo o currículo {ID_A}" in log
+
 
 # --- navegador ------------------------------------------------------------------
 
@@ -309,6 +316,8 @@ def test_repetir_so_os_que_falharam(app, tmp_path, avisos, coletor_falso):
     esperar_fim(app)
 
     assert app.pasta_execucao == pasta
+    # a repetição numera só os IDs repetidos ([1/1]), não a posição no fim da lista ([3/3])
+    assert f"[1/1]  Abrindo o currículo {ID_B}" in app.caixa_log.get("1.0", "end")
     assert sorted(r.id_lattes for r in app.registros) == sorted((ID_A, ID_B, ID_C))
     assert all(r.status == coletor.STATUS_OK for r in app.registros)
     assert not ativo(app.btn_repetir)
