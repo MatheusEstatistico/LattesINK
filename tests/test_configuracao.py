@@ -59,3 +59,16 @@ def test_configuracao_corrompida_e_ignorada(caminhos):
     novo.parent.mkdir()
     novo.write_text("{ isso não é json", encoding="utf-8")
     assert LattesINK.carregar_config() == {}
+
+
+def test_falha_ao_gravar_nao_apaga_a_configuracao_anterior(caminhos, monkeypatch):
+    assert LattesINK.salvar_config({"pasta_destino": "D:/Capturas"})
+
+    def disco_cheio(dados, arquivo, **_):
+        arquivo.write("{")  # a gravação para no meio
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as m:  # desfaz só isto, não os caminhos de `caminhos`
+        m.setattr(LattesINK.json, "dump", disco_cheio)
+        assert not LattesINK.salvar_config({"pasta_destino": "E:/Outra"})
+    assert LattesINK.carregar_config() == {"pasta_destino": "D:/Capturas"}
