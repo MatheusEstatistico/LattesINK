@@ -6,6 +6,8 @@ As mudanças relevantes do LattesINK ficam registradas aqui. O formato segue o
 
 ## [Não lançado]
 
+## [1.1.1] - 2026-12-18
+
 ### Corrigido
 
 - Quando o print não podia ser gravado (disco cheio, pasta apagada), a planilha mostrava "Print sem data/hora" e um link para um arquivo que não existia. Agora a coluna Observação diz que o print não foi salvo, e a planilha fica sem link.
@@ -50,6 +52,7 @@ As mudanças relevantes do LattesINK ficam registradas aqui. O formato segue o
 
 Primeira versão publicada: interface gráfica para capturar o nome, a data da última atualização e um print com data e hora de uma lista de currículos Lattes (`.txt`, `.csv` ou `.xlsx`), gerando uma planilha formatada, um CSV de backup e um log. A captura pode ser cancelada e retomada.
 
-[Não lançado]: https://github.com/MatheusEstatistico/LattesINK/compare/v1.1.0...HEAD
+[Não lançado]: https://github.com/MatheusEstatistico/LattesINK/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/MatheusEstatistico/LattesINK/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/MatheusEstatistico/LattesINK/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/MatheusEstatistico/LattesINK/releases/tag/v1.0.0
