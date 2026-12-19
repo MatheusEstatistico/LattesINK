@@ -154,12 +154,18 @@ O workflow **Build** do GitHub Actions faz isso a cada PR, e os arquivos ficam e
 
 Tudo pode ser feito pelo site do GitHub:
 
-1. Em `LattesINK.py`, mude `__version__` para a nova versão (por exemplo, `"1.1.0"`).
-2. No `CHANGELOG.md`, troque `## [Não lançado]` pela versão e a data (por exemplo, `## [1.1.0] - 2026-11-03`).
-3. Faça o commit na `main`.
+1. Em `LattesINK.py`, mude `__version__` para a nova versão (por exemplo, `"1.1.1"`).
+2. No `CHANGELOG.md`:
+   - logo abaixo de `## [Não lançado]`, acrescente a versão e a data (por exemplo, `## [1.1.1] - 2026-12-18`). O que estava em "Não lançado" fica embaixo da versão nova, e `## [Não lançado]` fica vazio no topo;
+   - no fim do arquivo, mude o link de `[Não lançado]` para comparar a partir da versão nova e acrescente o link dela:
+     ```
+     [Não lançado]: https://github.com/MatheusEstatistico/LattesINK/compare/v1.1.1...HEAD
+     [1.1.1]: https://github.com/MatheusEstatistico/LattesINK/compare/v1.1.0...v1.1.1
+     ```
+3. Faça o commit das duas mudanças num branch novo (por exemplo, `release/1.1.1`) e abra um pull request para a `main`. Faça o merge só depois que todos os checks passarem: além dos testes, o **Build** gera o `.exe` e o `.deb` e roda o autoteste neles.
 4. Em [Releases](https://github.com/MatheusEstatistico/LattesINK/releases), clique em **Draft a new release**:
-   - em **Choose a tag**, digite `v1.1.0` e escolha **Create new tag**;
-   - use o título `LattesINK 1.1.0`;
+   - em **Choose a tag**, digite `v1.1.1` e escolha **Create new tag**;
+   - use o título `LattesINK v1.1.1`;
    - a descrição pode ficar em branco: nesse caso, o workflow usa a seção da versão no `CHANGELOG.md`;
    - clique em **Publish release**.
 5. Em alguns minutos, o workflow **Build** anexa à release o `.exe`, o `.deb`, o `.tar.gz` e o `SHA256SUMS.txt`, depois de conferir cada executável. Se a tag não bater com a `__version__`, ele falha com um aviso e não anexa nada.
