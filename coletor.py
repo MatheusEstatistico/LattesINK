@@ -613,15 +613,22 @@ class ColetorLattes:
 
             caminho_print = os.path.join(pasta, f"{lattes_id}.png")
             capturado_em = datetime.now()
-            driver.save_screenshot(caminho_print)
 
             observacao = ""
-            try:
-                carimbar_data(caminho_print, capturado_em)
-            except Exception as erro:
-                observacao = f"Print sem data/hora: {resumir_erro(erro)}"
+            # O Selenium não levanta erro quando não consegue gravar o arquivo (disco
+            # cheio, pasta apagada...): só devolve False
+            if not driver.save_screenshot(caminho_print):
+                caminho_print = ""
+                observacao = "O print não foi salvo (a pasta ainda existe? há espaço no disco?)"
                 self.log(f"⚠️  [{lattes_id}]  {observacao}")
-                logger.warning("Não foi possível carimbar o print de %s", lattes_id, exc_info=True)
+                logger.warning("Não foi possível salvar o print de %s", lattes_id)
+            else:
+                try:
+                    carimbar_data(caminho_print, capturado_em)
+                except Exception as erro:
+                    observacao = f"Print sem data/hora: {resumir_erro(erro)}"
+                    self.log(f"⚠️  [{lattes_id}]  {observacao}")
+                    logger.warning("Não foi possível carimbar o print de %s", lattes_id, exc_info=True)
 
             return Registro(
                 id_lattes=lattes_id,

@@ -6,6 +6,10 @@ As mudanças relevantes do LattesINK ficam registradas aqui. O formato segue o
 
 ## [Não lançado]
 
+### Corrigido
+
+- Quando o print não podia ser gravado (disco cheio, pasta apagada), a planilha mostrava "Print sem data/hora" e um link para um arquivo que não existia. Agora a coluna Observação diz que o print não foi salvo, e a planilha fica sem link.
+
 ## [1.1.0] - 2026-11-23
 
 ### Adicionado

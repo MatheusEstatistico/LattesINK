@@ -34,6 +34,19 @@ def test_curriculo_sem_data(novo_coletor, tmp_path):
     assert os.path.isfile(r.arquivo_print)
 
 
+def test_print_que_nao_foi_salvo_nao_deixa_link_quebrado(novo_coletor, tmp_path):
+    driver = DriverFalso()
+    driver.save_screenshot = lambda caminho: False  # o Selenium devolve False quando não consegue gravar
+    c = novo_coletor(driver)
+
+    r = c.capturar(ID_A, str(tmp_path))
+
+    assert r.status == coletor.STATUS_OK  # nome e data foram lidos da página
+    assert r.arquivo_print == ""
+    assert "print não foi salvo" in r.observacao
+    assert any("print não foi salvo" in m for m in c.mensagens)
+
+
 def test_captcha_nao_resolvido_a_tempo(novo_coletor, tmp_path):
     c = novo_coletor(DriverFalso(paginas=["captcha"]), tempo_max_captcha=1)
     r = c.capturar(ID_A, str(tmp_path))
