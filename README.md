@@ -96,7 +96,7 @@ A planilha tem uma linha por currículo, com estas colunas:
 
 Ela já vem com filtros, a primeira linha fixa e a impressão configurada em paisagem. As datas de atualização com mais de 365 dias ficam destacadas em vermelho.
 
-O CSV usa `;` e UTF-8 com BOM, para abrir direto no Excel em português. Se o programa for interrompido no meio, os dados capturados até ali continuam nele.
+O CSV usa `;` e UTF-8 com BOM, para abrir direto no Excel em português. Se o programa for interrompido no meio, os dados capturados até ali continuam nele. Ele ganha uma linha a cada tentativa: depois de **Repetir falhas**, um mesmo ID pode aparecer mais de uma vez, e vale a última linha. A planilha mostra só o resultado mais recente de cada ID.
 
 | Status | Significado |
 | --- | --- |

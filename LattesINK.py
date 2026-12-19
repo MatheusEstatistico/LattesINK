@@ -19,7 +19,6 @@ import tempfile
 import threading
 import tkinter as tk
 import traceback
-from collections import Counter
 from datetime import datetime
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -96,8 +95,12 @@ def salvar_config(config):
     """Grava a configuração. Retorna False se não conseguiu (o que não interrompe nada)."""
     try:
         os.makedirs(os.path.dirname(ARQUIVO_CONFIG), exist_ok=True)
-        with open(ARQUIVO_CONFIG, "w", encoding="utf-8") as f:
+        # Grava ao lado e só depois troca: se a gravação parar no meio (disco cheio...),
+        # o config.json anterior continua inteiro
+        temporario = ARQUIVO_CONFIG + ".tmp"
+        with open(temporario, "w", encoding="utf-8") as f:
             json.dump(config, f, ensure_ascii=False, indent=2)
+        os.replace(temporario, ARQUIVO_CONFIG)
     except OSError:
         return False
     return True
@@ -671,8 +674,9 @@ class LattesInk:
                                  f"A pasta de destino não existe mais:\n{self.pasta_destino}")
             return
 
+        repetindo = pendentes is not None
         retomando = self.pode_continuar and self.pasta_execucao and os.path.isdir(self.pasta_execucao)
-        if pendentes is not None:
+        if repetindo:
             pass  # Repetir falhas: os IDs já vêm escolhidos, e a subpasta é a atual
         elif retomando:
             pendentes = self._pendentes()
@@ -696,11 +700,18 @@ class LattesInk:
         self._atualizar_progresso()
         self._atualizar_botoes()
 
+        # Ao continuar, os pendentes são o fim da lista: [8/10], [9/10]... Ao repetir
+        # falhas, eles estão espalhados nela: numera só os repetidos, [1/3], [2/3]...
+        if repetindo:
+            inicio, total = 1, len(pendentes)
+        else:
+            inicio, total = len(self.ids) - len(pendentes) + 1, len(self.ids)
+
         # Tudo o que a thread precisa vai por argumento: ela não lê nada do Tkinter
         self.thread = threading.Thread(
             target=coletor.executar_lote,
             args=(self.coletor, pendentes, self.pasta_execucao, self._enviar_para_janela),
-            kwargs={"inicio": len(self.ids) - len(pendentes) + 1, "total": len(self.ids)},
+            kwargs={"inicio": inicio, "total": total},
             daemon=True,
         )
         self.thread.start()
@@ -718,8 +729,10 @@ class LattesInk:
             return
         # O registro antigo só é trocado quando chega o novo (_receber_registro): se a
         # repetição for pausada ou cancelada, a planilha continua com todos os IDs.
-        repetir = falhas | set(self._pendentes())
-        self._log(f"🔁  Repetindo {len(falhas)} currículo(s) que não deram certo.")
+        faltando = set(self._pendentes())
+        repetir = falhas | faltando
+        self._log(f"🔁  Repetindo {len(falhas)} currículo(s) que não deram certo"
+                  + (f" e capturando {len(faltando)} que faltavam." if faltando else "."))
         self.iniciar_captura([i for i in self.ids if i in repetir])
 
     def cancelar_captura(self):
@@ -798,7 +811,7 @@ class LattesInk:
 
     def _mostrar_resumo(self, local):
         total = len(self.registros)
-        ok = Counter(r.status for r in self.registros)[coletor.STATUS_OK]
+        ok = sum(r.status == coletor.STATUS_OK for r in self.registros)
         problemas = [r for r in self.registros if r.status != coletor.STATUS_OK]
         desatualizados = sum(1 for r in self.registros
                              if (r.dias_desde_atualizacao or 0) > coletor.LIMITE_DIAS_DESATUALIZADO)
