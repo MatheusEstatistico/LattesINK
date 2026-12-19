@@ -63,7 +63,7 @@ def test_csv_de_backup_abre_no_excel_em_portugues(tmp_path):
 
     with open(caminho, encoding="utf-8-sig", newline="") as f:
         linhas = list(csv.reader(f, delimiter=";"))
-    assert linhas[0] == coletor.CABECALHOS_CSV
+    assert linhas[0] == coletor.CABECALHOS
     dias = str((CAPTURA.date() - date(2024, 3, 15)).days)
     assert linhas[1][1:6] == [ID_A, "Maria da Silva", "15/03/2024", dias, coletor.STATUS_OK]
     assert linhas[1][7:] == [f"{ID_A}.png", "16/10/2026 21:30:05"]
